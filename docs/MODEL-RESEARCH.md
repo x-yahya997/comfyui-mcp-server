@@ -80,6 +80,19 @@ partner nodes (ElevenLabs, FishAudio, HeyGen, ByteDance, Breeze) — excluded
 by the no-credits criterion. Kokoro/VoxCPM2 packs were installed as custom
 nodes via SSH; ComfyUI restart via the `OpenCodeComfyUI` scheduled task.
 
+## Motion generation (text → 3D motion)
+
+| Model | License | On server? | MCP workflow | Status / decision |
+|---|---|---|---|---|
+| **NVIDIA Kimodo** (SOMA-RP-v1.1) | Code Apache-2.0; checkpoints NVIDIA Open Model; encoder = Meta Llama 3.1 LLM2Vec (Meta license) | ✅ Standalone runtime in `E:\AITools\Houdini_Assistant\rt\kimodo\` (own venv, model 1.1 GB + merged encoder 14.3 GB + adapters) — **not** in ComfyUI | ❌ | ✅ Verified standalone via `motion_generate.py` job API: 4 s walk+wave prompt → BVH (280 KB) + NPZ (783 KB) in ~1 min incl. encoder load. No downloads needed. ComfyUI pack (`ComfyUI-Kimodo`) not installed; if integrated, junction existing weights into HF-cache paths instead of re-downloading ~15 GB. SMPLX-RP variant is NVIDIA R&D license — avoid. |
+| HY-Motion 1.0 / Lite (Tencent) | Per model card | ✅ In second install `E:\AITools\ComfyUI_py311` (`ComfyUI-HY-Motion1` pack + ckpts 4.0 GB/1.8 GB + Qwen3-8B GGUF encoder) | ❌ | 🧪 Alternative motion model already on disk (different ComfyUI instance) |
+| ARDY-Core-RP (Houdini Assistant runtime) | Per bundled runtime | ✅ `Houdini_Assistant\rt\ardy\` (denoiser/tokenizer + LLM2Vec encoder) | ❌ | 🧪 Related motion stack; shares Llama-3 LLM2Vec encoder family with Kimodo |
+
+Other `E:\AITools` stores (outside `ComfyUI_windows_portable`): `ComfyUI_py311`
+(10.8 GB, HY-Motion install), `Houdini_AI_Assistant_0.2.0` (11.1 GB) and
+`Houdini_Assistant` (69.2 GB: **Kimodo** + ARDY + GEMX — SAM-3D-Body, ViTPose,
+MHR/SOMA assets — + VIPE), plus the portable archive `ComfyUI_windows_portable_nvidia.7z` (2.0 GB).
+
 ## MCP workflow status in this fork
 
 | Tool | Workflow file | Backend model | Verified | Notes |
@@ -110,6 +123,7 @@ FLUX.1 dev (in `unet/`), SEEDVR2 upscaler, 41 LoRAs, ControlNets/IP-Adapters.
 | 2026-12-19 | BiRefNet = primary background removal | Best MIT open benchmark family; core ComfyUI support; HR/matting variants tracked as upgrades |
 | 2026-12-19 | YuE2, RMBG-2.0, Qwen-Image-2.1 excluded | Non-commercial/research licenses (owner criteria: no NC-only models, no credits) |
 | 2026-12-19 | Kokoro + VoxCPM2 = local TTS tracks | Both Apache-2.0, ComfyUI node packs exist, no cloud/credits; cloud partner TTS nodes excluded |
+| 2026-12-19 | Kimodo via standalone Houdini_Assistant runtime (no ComfyUI copy) | Already installed with merged Llama-3.1 encoder locally; verified BVH+NPZ export. ComfyUI integration deferred — junction existing weights if pursued |
 
 ## Open next steps
 
@@ -121,6 +135,7 @@ FLUX.1 dev (in `unet/`), SEEDVR2 upscaler, 41 LoRAs, ControlNets/IP-Adapters.
 - [ ] MiniMax H3 / Hunyuan3D workflows if video/3D generation is requested
 - [ ] VoxCPM2 cloning workflow (reference audio → `VoxCPM2_Clone`) once a consented reference clip exists
 - [ ] Evaluate ZONOS3-Mini / Qwen3-TTS node maturity for cloning comparison
+- [ ] (Optional) ComfyUI-Kimodo pack install with junctioned existing weights; MCP motion workflow (BVH/NPZ delivery)
 
 ## Sources (checked Dec 2026)
 

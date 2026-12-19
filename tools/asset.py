@@ -3,7 +3,7 @@
 import logging
 from typing import Optional
 
-from mcp.server.fastmcp import FastMCP, Image as FastMCPImage
+from mcp.server.fastmcp import Audio as FastMCPAudio, FastMCP, Image as FastMCPImage
 from asset_processor import (
     encode_preview_for_mcp,
     estimate_response_chars,
@@ -144,3 +144,76 @@ def register_asset_tools(
         except Exception as e:
             logger.exception(f"Failed to process asset {asset_id} for viewing")
             return {"error": f"Failed to process asset: {str(e)}"}
+
+    # OpenCode's 20 MiB attachment cap; inline audio beyond this stays a URL.
+    MAX_AUDIO_BYTES = 20 * 1024 * 1024
+    # FastMCP derives the MIME type as audio/<format>, so map mp3 -> mpeg.
+    AUDIO_FORMATS = {"mp3": "mpeg", "wav": "wav", "flac": "flac", "ogg": "ogg", "m4a": "mp4", "aac": "aac"}
+
+    @mcp.tool()
+    def play_audio(asset_id: str, mode: str = "inline") -> dict:
+        """Play a generated audio asset inline in chat (MCP AudioContent).
+
+        Returns the audio itself so clients that render audio attachments in
+        the timeline show a play preview in the conversation, instead of a
+        bare URL. Use mode="metadata" to get asset info without the payload.
+
+        Args:
+            asset_id: Asset ID returned from generation tools (e.g. generate_song_acestep15)
+            mode: "inline" (default, returns audio) or "metadata" (info only)
+        """
+        asset_registry.cleanup_expired()
+        asset_record = asset_registry.get_asset(asset_id)
+        if not asset_record:
+            return {"error": f"Asset {asset_id} not found (registry is in-memory and resets on restart). Generate a new asset first."}
+
+        asset_url = asset_record.asset_url or asset_record.get_asset_url(asset_registry.comfyui_base_url)
+
+        if mode == "metadata":
+            return {
+                "asset_id": asset_record.asset_id,
+                "asset_url": asset_url,
+                "filename": asset_record.filename,
+                "subfolder": asset_record.subfolder,
+                "folder_type": asset_record.folder_type,
+                "mime_type": asset_record.mime_type,
+                "bytes_size": asset_record.bytes_size,
+                "workflow_id": asset_record.workflow_id,
+                "prompt_id": asset_record.prompt_id,
+            }
+        if mode != "inline":
+            return {"error": f"Mode '{mode}' not supported. Use 'inline' or 'metadata'."}
+
+        ext = asset_record.filename.rsplit(".", 1)[-1].lower() if "." in asset_record.filename else ""
+        mime = asset_record.mime_type or ""
+        if ext not in AUDIO_FORMATS and not mime.startswith("audio/"):
+            return {
+                "error": f"Asset type '{mime}' is not audio; play_audio only supports audio assets "
+                         f"(extensions: {', '.join(sorted(AUDIO_FORMATS))})."
+            }
+        if asset_record.bytes_size and asset_record.bytes_size > MAX_AUDIO_BYTES:
+            return {
+                "content": [{
+                    "type": "text",
+                    "text": (
+                        f"Audio exceeds the inline limit ({asset_record.bytes_size} bytes > {MAX_AUDIO_BYTES}). "
+                        f"Play it from the URL instead: {asset_url}"
+                    ),
+                }]
+            }
+
+        try:
+            audio_bytes = fetch_asset_bytes(asset_url)
+            if len(audio_bytes) > MAX_AUDIO_BYTES:
+                return {
+                    "content": [{
+                        "type": "text",
+                        "text": f"Audio exceeds the inline limit ({len(audio_bytes)} bytes). Play it from the URL instead: {asset_url}",
+                    }]
+                }
+            fmt = AUDIO_FORMATS.get(ext, (mime.removeprefix("audio/") or "mpeg"))
+            logger.info(f"play_audio success: asset_id={asset_id} bytes={len(audio_bytes)} format={fmt}")
+            return FastMCPAudio(data=audio_bytes, format=fmt)
+        except Exception as e:
+            logger.exception(f"Failed to fetch audio for {asset_id}")
+            return {"error": f"Failed to fetch audio: {str(e)}"}

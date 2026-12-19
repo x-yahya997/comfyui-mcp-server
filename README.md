@@ -167,6 +167,7 @@ No migration is required unless you want the new capabilities.
 - **`regenerate`**: Regenerate an existing asset with optional parameter overrides (requires `asset_id`)
 - **`remove_background`**: Remove an image's background (BiRefNet) and save a transparent PNG (requires `image`, a filename already in ComfyUI `input/`)
 - **`generate_motion_kimodo`**: Text-to-motion with NVIDIA Kimodo — returns a preview PNG asset and exports BVH+NPZ to ComfyUI `output/` (requires `prompt`; periods separate 5s segments)
+- **`generate_video_h3`**: Text-to-video with native stereo audio via MiniMax H3 (requires `prompt`; pass `width`/`height` multiples of 32)
 
 ### Viewing Tools
 

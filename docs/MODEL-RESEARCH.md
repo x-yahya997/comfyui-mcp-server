@@ -93,6 +93,15 @@ Other `E:\AITools` stores (outside `ComfyUI_windows_portable`): `ComfyUI_py311`
 `Houdini_Assistant` (69.2 GB: **Kimodo** + ARDY + GEMX — SAM-3D-Body, ViTPose,
 MHR/SOMA assets — + VIPE), plus the portable archive `ComfyUI_windows_portable_nvidia.7z` (2.0 GB).
 
+## Video generation
+
+| Model | License | On server? | MCP workflow | Status / decision |
+|---|---|---|---|---|
+| **MiniMax H3** (FL2VA + Ref2VA pruned fp8/int8) | Community License — territory excludes US/EU/UK/Korea; >$20M revenue needs authorization; commercial UI credit required (check before commercial use) | ✅ All checkpoints + video/audio VAEs + Qwen3-VL-32B encoder + turbo LoRAs | ✅ `generate_video_h3` | ✅ **Primary video tool (verified)**: 864×480, 124 frames/5.17 s, H.264 + AAC 32 kHz stereo, ~2.4 min cold / cached rerun seconds. 20 steps/CFG 1/res_multistep |
+| LTX-2.5 | LTX Community (>$10M revenue paid tier) | ❌ | ❌ | ⬇️ Fastest warm (~24 s/clip 4090 int8), synced 48 kHz audio; download candidate if H3 speed/license is a problem |
+| Wan 2.2 TI2V-5B | Apache-2.0 | ❌ (nodes only) | ❌ | ⬇️ License-cleanest candidate; silent, slower (~140–170 s warm) |
+| HunyuanVideo 1.5 | Tencent Community (excl. EU/UK/Korea) | ❌ (nodes only) | ❌ | ⛔ Deprioritized (territory + very slow 720p) |
+
 ## MCP workflow status in this fork
 
 | Tool | Workflow file | Backend model | Verified | Notes |
@@ -104,6 +113,7 @@ MHR/SOMA assets — + VIPE), plus the portable archive `ComfyUI_windows_portable
 | `generate_audio_stable3` | `generate_audio_stable3.json` | Stable Audio 3 Medium | ✅ 10.6 s/60 s | Fixed 60 s; SFX via checkpoint+seconds mutation (v2: expose params) |
 | `play_audio` | — (tool code) | — | ✅ MCP layer | Returns MCP `AudioContent`; Desktop timeline rendering unverified |
 | `generate_motion_kimodo` | `generate_motion_kimodo.json` | Kimodo-SOMA-RP (ComfyUI pack, junctioned local weights) | ✅ 7.1 s warm | Text→motion (5 s/segment, periods split segments); returns preview PNG asset — BVH/NPZ save to ComfyUI `output/` with timestamped names (fetch via `/view` by listing newest `kimodo_motion_*.bvh`) |
+| `generate_video_h3` | `generate_video_h3.json` | MiniMax H3 FL2VA pruned fp8 | ✅ 142 s cold (864×480, 124f) | Text-to-video with native audio; pass width/height (multiples of 32); length fixed 124f ≈5.17 s |
 | `text_to_speech_kokoro` | `text_to_speech_kokoro.json` | Kokoro-82M (ONNX) | ✅ ~seconds warm (164 s first download) | Preset voices only; `voice` required (e.g. `af_heart`) |
 | `text_to_speech_voxcpm2` | `text_to_speech_voxcpm2.json` | VoxCPM2 2B | ✅ 35.6 s cold / ~1 s cached | Voice design from `voice_description`; cloning node exists server-side but no workflow yet |
 | `generate_song` (stock) | `generate_song.json` | ACE-Step v1 3.5B ckpt | ❌ model absent | Superseded by `generate_song_acestep15`; kept from upstream |
@@ -126,6 +136,7 @@ FLUX.1 dev (in `unet/`), SEEDVR2 upscaler, 41 LoRAs, ControlNets/IP-Adapters.
 | 2026-12-19 | Kokoro + VoxCPM2 = local TTS tracks | Both Apache-2.0, ComfyUI node packs exist, no cloud/credits; cloud partner TTS nodes excluded |
 | 2026-12-19 | Kimodo via standalone Houdini_Assistant runtime (no ComfyUI copy) | Already installed with merged Llama-3.1 encoder locally; verified BVH+NPZ export. ComfyUI integration deferred — junction existing weights if pursued |
 | 2026-12-19 | Kimodo also integrated into ComfyUI (pack installed, weights junctioned, BVH primary) | Owner prefers in-ComfyUI; junction `models/Kimodo/Kimodo-SOMA-RP-v1` → existing v1.1 folder + ARDY encoder via env vars avoided ~15 GB re-download. FBX deferred (SDK + Mixamo file needed); motion quality identical in BVH (retarget in engine) |
+| 2026-12-19 | MiniMax H3 = primary video tool (already installed); LTX-2.5/Wan tracked as download candidates | H3 fp8 stack + encoder/VAEs already on server, synced audio; license territory limits noted. LTX-2.5 fastest, Wan 2.2 cleanest license if downloads pursued |
 
 ## Open next steps
 

@@ -84,7 +84,7 @@ nodes via SSH; ComfyUI restart via the `OpenCodeComfyUI` scheduled task.
 
 | Model | License | On server? | MCP workflow | Status / decision |
 |---|---|---|---|---|
-| **NVIDIA Kimodo** (SOMA-RP-v1.1) | Code Apache-2.0; checkpoints NVIDIA Open Model; encoder = Meta Llama 3.1 LLM2Vec (Meta license) | ✅ Standalone runtime in `E:\AITools\Houdini_Assistant\rt\kimodo\` (own venv, model 1.1 GB + merged encoder 14.3 GB + adapters) — **not** in ComfyUI | ❌ | ✅ Verified standalone via `motion_generate.py` job API: 4 s walk+wave prompt → BVH (280 KB) + NPZ (783 KB) in ~1 min incl. encoder load. No downloads needed. ComfyUI pack (`ComfyUI-Kimodo`) not installed; if integrated, junction existing weights into HF-cache paths instead of re-downloading ~15 GB. SMPLX-RP variant is NVIDIA R&D license — avoid. |
+| **NVIDIA Kimodo** (SOMA-RP-v1.1) | Code Apache-2.0; checkpoints NVIDIA Open Model; encoder = Meta Llama 3.1 LLM2Vec (Meta license) | ✅ Standalone runtime in `E:\AITools\Houdini_Assistant\rt\kimodo\` (own venv, model 1.1 GB + merged encoder 14.3 GB + adapters) **and** ComfyUI pack `ComfyUI-Kimodo` with weights junctioned in (no re-download) | ✅ `generate_motion_kimodo` | ✅ Verified both ways: standalone job API (BVH 280 KB + NPZ 783 KB) and inside ComfyUI (preview + BVH 545–677 KB + NPZ, ~7–30 s). **BVH is primary output** (retarget in engine); NPZ exported too; FBX deferred (needs fbxsdkpy + a Mixamo character file). Encoder local via `TEXT_ENCODERS_DIR` → ARDY bundle + `TEXT_ENCODER_MODE=local` user env vars. SMPLX-RP variant is NVIDIA R&D license — avoid. |
 | HY-Motion 1.0 / Lite (Tencent) | Per model card | ✅ In second install `E:\AITools\ComfyUI_py311` (`ComfyUI-HY-Motion1` pack + ckpts 4.0 GB/1.8 GB + Qwen3-8B GGUF encoder) | ❌ | 🧪 Alternative motion model already on disk (different ComfyUI instance) |
 | ARDY-Core-RP (Houdini Assistant runtime) | Per bundled runtime | ✅ `Houdini_Assistant\rt\ardy\` (denoiser/tokenizer + LLM2Vec encoder) | ❌ | 🧪 Related motion stack; shares Llama-3 LLM2Vec encoder family with Kimodo |
 
@@ -103,6 +103,7 @@ MHR/SOMA assets — + VIPE), plus the portable archive `ComfyUI_windows_portable
 | `generate_song_acestep15` | `generate_song_acestep15.json` | ACE-Step 1.5 XL SFT | ✅ ~30 s/song | Fixed 60 s / 100 BPM / C major constants |
 | `generate_audio_stable3` | `generate_audio_stable3.json` | Stable Audio 3 Medium | ✅ 10.6 s/60 s | Fixed 60 s; SFX via checkpoint+seconds mutation (v2: expose params) |
 | `play_audio` | — (tool code) | — | ✅ MCP layer | Returns MCP `AudioContent`; Desktop timeline rendering unverified |
+| `generate_motion_kimodo` | `generate_motion_kimodo.json` | Kimodo-SOMA-RP (ComfyUI pack, junctioned local weights) | ✅ 7.1 s warm | Text→motion (5 s/segment, periods split segments); returns preview PNG asset — BVH/NPZ save to ComfyUI `output/` with timestamped names (fetch via `/view` by listing newest `kimodo_motion_*.bvh`) |
 | `text_to_speech_kokoro` | `text_to_speech_kokoro.json` | Kokoro-82M (ONNX) | ✅ ~seconds warm (164 s first download) | Preset voices only; `voice` required (e.g. `af_heart`) |
 | `text_to_speech_voxcpm2` | `text_to_speech_voxcpm2.json` | VoxCPM2 2B | ✅ 35.6 s cold / ~1 s cached | Voice design from `voice_description`; cloning node exists server-side but no workflow yet |
 | `generate_song` (stock) | `generate_song.json` | ACE-Step v1 3.5B ckpt | ❌ model absent | Superseded by `generate_song_acestep15`; kept from upstream |
@@ -124,6 +125,7 @@ FLUX.1 dev (in `unet/`), SEEDVR2 upscaler, 41 LoRAs, ControlNets/IP-Adapters.
 | 2026-12-19 | YuE2, RMBG-2.0, Qwen-Image-2.1 excluded | Non-commercial/research licenses (owner criteria: no NC-only models, no credits) |
 | 2026-12-19 | Kokoro + VoxCPM2 = local TTS tracks | Both Apache-2.0, ComfyUI node packs exist, no cloud/credits; cloud partner TTS nodes excluded |
 | 2026-12-19 | Kimodo via standalone Houdini_Assistant runtime (no ComfyUI copy) | Already installed with merged Llama-3.1 encoder locally; verified BVH+NPZ export. ComfyUI integration deferred — junction existing weights if pursued |
+| 2026-12-19 | Kimodo also integrated into ComfyUI (pack installed, weights junctioned, BVH primary) | Owner prefers in-ComfyUI; junction `models/Kimodo/Kimodo-SOMA-RP-v1` → existing v1.1 folder + ARDY encoder via env vars avoided ~15 GB re-download. FBX deferred (SDK + Mixamo file needed); motion quality identical in BVH (retarget in engine) |
 
 ## Open next steps
 

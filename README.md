@@ -166,6 +166,7 @@ No migration is required unless you want the new capabilities.
 - ~~`generate_image`~~: SDXL checkpoint workflow excluded in this fork (model files on the ComfyUI server are untouched; restore `workflows/generate_image.json` from upstream to re-enable)
 - **`regenerate`**: Regenerate an existing asset with optional parameter overrides (requires `asset_id`)
 - **`remove_background`**: Remove an image's background (BiRefNet) and save a transparent PNG (requires `image`, a filename already in ComfyUI `input/`)
+- **`generate_motion_kimodo`**: Text-to-motion with NVIDIA Kimodo — returns a preview PNG asset and exports BVH+NPZ to ComfyUI `output/` (requires `prompt`; periods separate 5s segments)
 
 ### Viewing Tools
 

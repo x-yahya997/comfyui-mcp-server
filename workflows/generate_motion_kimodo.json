@@ -1,0 +1,64 @@
+{
+  "1": {
+    "inputs": {
+      "model": "Kimodo-SOMA-RP-v1"
+    },
+    "class_type": "Kimodo_LoadModel",
+    "_meta": {"title": "Kimodo Load Model (SOMA RP, local junction from Houdini_Assistant runtime)"}
+  },
+  "2": {
+    "inputs": {
+      "model": ["1", 0],
+      "prompt": "PARAM_PROMPT"
+    },
+    "class_type": "Kimodo_TextEncode",
+    "_meta": {"title": "Kimodo Text Encode (periods separate motion segments)"}
+  },
+  "3": {
+    "inputs": {
+      "model": ["1", 0],
+      "conditioning": ["2", 0],
+      "duration": 5.0,
+      "seed": "PARAM_INT_SEED",
+      "num_samples": 1,
+      "diffusion_steps": 50
+    },
+    "class_type": "Kimodo_Sampler",
+    "_meta": {"title": "Kimodo Sampler (5s per segment)"}
+  },
+  "4": {
+    "inputs": {
+      "motion": ["3", 0],
+      "sample_index": 0,
+      "frame_index": 60,
+      "image_size": 512
+    },
+    "class_type": "Kimodo_Preview",
+    "_meta": {"title": "Kimodo Preview 2D (frame 60)"}
+  },
+  "5": {
+    "inputs": {
+      "images": ["4", 0],
+      "filename_prefix": "kimodo_preview"
+    },
+    "class_type": "SaveImage",
+    "_meta": {"title": "Save Preview Image"}
+  },
+  "6": {
+    "inputs": {
+      "motion": ["3", 0],
+      "filename_prefix": "kimodo_motion",
+      "sample_index": 0
+    },
+    "class_type": "Kimodo_ExportBVH",
+    "_meta": {"title": "Export BVH (ComfyUI output/)"}
+  },
+  "7": {
+    "inputs": {
+      "motion": ["3", 0],
+      "filename_prefix": "kimodo_motion"
+    },
+    "class_type": "Kimodo_SaveNPZ",
+    "_meta": {"title": "Save NPZ (ComfyUI output/)"}
+  }
+}

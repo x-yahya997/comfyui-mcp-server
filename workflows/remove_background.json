@@ -1,0 +1,48 @@
+{
+  "1": {
+    "inputs": {
+      "image": "PARAM_STR_IMAGE"
+    },
+    "class_type": "LoadImage",
+    "_meta": {"title": "Load Image (file must exist in ComfyUI input/)"}
+  },
+  "2": {
+    "inputs": {
+      "bg_removal_name": "birefnet.safetensors"
+    },
+    "class_type": "LoadBackgroundRemovalModel",
+    "_meta": {"title": "Load Background Removal Model (BiRefNet)"}
+  },
+  "3": {
+    "inputs": {
+      "bg_removal_model": ["2", 0],
+      "image": ["1", 0],
+      "resolution": 1024
+    },
+    "class_type": "RemoveBackground",
+    "_meta": {"title": "Remove Background (mask)"}
+  },
+  "6": {
+    "inputs": {
+      "mask": ["3", 0]
+    },
+    "class_type": "InvertMask",
+    "_meta": {"title": "Invert Mask (RemoveBackground outputs a background mask)"}
+  },
+  "4": {
+    "inputs": {
+      "image": ["1", 0],
+      "alpha": ["6", 0]
+    },
+    "class_type": "JoinImageWithAlpha",
+    "_meta": {"title": "Join Image With Alpha (RGBA)"}
+  },
+  "5": {
+    "inputs": {
+      "filename_prefix": "cutout",
+      "images": ["4", 0]
+    },
+    "class_type": "SaveImage",
+    "_meta": {"title": "Save Image (transparent PNG)"}
+  }
+}

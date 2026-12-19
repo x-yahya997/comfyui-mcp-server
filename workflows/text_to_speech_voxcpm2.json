@@ -1,0 +1,31 @@
+{
+  "1": {
+    "inputs": {
+      "model_name": "VoxCPM2",
+      "lora_name": "None",
+      "voice_description": "PARAM_STR_VOICE_DESCRIPTION",
+      "text": "PARAM_STR_TEXT",
+      "cfg_value": 2.0,
+      "inference_timesteps": 10,
+      "max_tokens": 4096,
+      "normalize_text": true,
+      "seed": "PARAM_INT_SEED",
+      "force_offload": false,
+      "dtype": "auto",
+      "device": "cuda",
+      "torch_compile": false
+    },
+    "class_type": "VoxCPM2_TTS",
+    "_meta": {"title": "VoxCPM2 TTS (voice design)"}
+  },
+  "2": {
+    "inputs": {
+      "audio": ["1", 0],
+      "filename_prefix": "audio/voxcpm2_tts",
+      "format": "mp3",
+      "format.quality": "V0"
+    },
+    "class_type": "SaveAudioAdvanced",
+    "_meta": {"title": "Save Audio (MP3)"}
+  }
+}

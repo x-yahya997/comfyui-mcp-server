@@ -62,6 +62,24 @@ Notes: `RemoveBackground` (core) outputs a *background* mask — workflow
 inverts it before `JoinImageWithAlpha`. Single salient subject per image
 (dichotomous segmentation): props not classified as subject are dropped.
 
+## Text-to-speech / voice generation
+
+| Model | License | Strength | On server? | MCP workflow | Status / decision |
+|---|---|---|---|---|---|
+| **Kokoro-82M** | Apache-2.0 | 54 preset voices, ~8 languages, CPU-capable, instant | ✅ via `comfyui-kokoro` pack (ONNX auto-download) | ✅ `text_to_speech_kokoro` (`text` + `voice`, e.g. `af_heart`) | ✅ **Preset-voice narration** (verified: 6.9 s mono 24 kHz test line) |
+| **VoxCPM2** | Apache-2.0 | Voice *design* from text description + controllable/ultimate cloning, 30 languages, 48 kHz | ✅ via `ComfyUI-VoxCPM2` pack; weights pre-downloaded to `models/tts/VoxCPM/VoxCPM2/` (4.6 GB + 377 MB AudioVAE) | ✅ `text_to_speech_voxcpm2` (`text` + `voice_description`) | ✅ **Characters/voiceover** (verified: 7.0 s mono 48 kHz, −21.5 LUFS clean peaks) |
+| Qwen3-TTS | Apache-2.0 | Fast, lowest error rate in clone tests (1.4%) | ❌ | ❌ | ⬇️ Candidate; ComfyUI node support unclear |
+| ZONOS3-Mini | Apache-2.0 (weights) | Newest (Nov 2026): cloning from ≤60 s ref, no transcript, 43 languages, fastest RTF measured | ❌ | ❌ (`comfyui-zonos3` pack exists, young) | 🧪 Revisit if cloning needs grow |
+| CosyVoice 3 (0.5B) | Apache-2.0 | Streaming (~150 ms), cross-lingual cloning | ❌ | ❌ | ⬇️ Candidate |
+| Chatterbox (Turbo/Multilingual) | MIT | Easy cloning | ❌ | ❌ | ⛔ Retired Aug 2026 upstream + PerTh-watermarked output |
+| F5-TTS / OmniVoice / XTTS-v2 / Fish S1-mini | CC-BY-NC weights | — | ❌ | ❌ | ⛔ Excluded (non-commercial weights) |
+| IndexTTS-2.5, Fish Drama 3, MiniMax Music 3 (speech) | Conditional (revenue/user caps) | — | ❌ (cloud partner nodes only for Fish/ElevenLabs/HeyGen) | ❌ | ⛔ Deprioritized (license conditions / credits) |
+
+Server note: the only TTS nodes bundled with ComfyUI core are cloud API
+partner nodes (ElevenLabs, FishAudio, HeyGen, ByteDance, Breeze) — excluded
+by the no-credits criterion. Kokoro/VoxCPM2 packs were installed as custom
+nodes via SSH; ComfyUI restart via the `OpenCodeComfyUI` scheduled task.
+
 ## MCP workflow status in this fork
 
 | Tool | Workflow file | Backend model | Verified | Notes |
@@ -72,6 +90,8 @@ inverts it before `JoinImageWithAlpha`. Single salient subject per image
 | `generate_song_acestep15` | `generate_song_acestep15.json` | ACE-Step 1.5 XL SFT | ✅ ~30 s/song | Fixed 60 s / 100 BPM / C major constants |
 | `generate_audio_stable3` | `generate_audio_stable3.json` | Stable Audio 3 Medium | ✅ 10.6 s/60 s | Fixed 60 s; SFX via checkpoint+seconds mutation (v2: expose params) |
 | `play_audio` | — (tool code) | — | ✅ MCP layer | Returns MCP `AudioContent`; Desktop timeline rendering unverified |
+| `text_to_speech_kokoro` | `text_to_speech_kokoro.json` | Kokoro-82M (ONNX) | ✅ ~seconds warm (164 s first download) | Preset voices only; `voice` required (e.g. `af_heart`) |
+| `text_to_speech_voxcpm2` | `text_to_speech_voxcpm2.json` | VoxCPM2 2B | ✅ 35.6 s cold / ~1 s cached | Voice design from `voice_description`; cloning node exists server-side but no workflow yet |
 | `generate_song` (stock) | `generate_song.json` | ACE-Step v1 3.5B ckpt | ❌ model absent | Superseded by `generate_song_acestep15`; kept from upstream |
 | `generate_image` (SDXL) | ~~`generate_image.json`~~ | SDXL ckpts | — | **Excluded in this fork** (restore from upstream commit `960b051` to re-enable) |
 
@@ -89,6 +109,7 @@ FLUX.1 dev (in `unet/`), SEEDVR2 upscaler, 41 LoRAs, ControlNets/IP-Adapters.
 | 2026-12-19 | Stable Audio 3 Medium = primary instrumental/SFX tool | #1 instrumental quality + tempo/key adherence in Jun 2026 eval; checkpoints already present |
 | 2026-12-19 | BiRefNet = primary background removal | Best MIT open benchmark family; core ComfyUI support; HR/matting variants tracked as upgrades |
 | 2026-12-19 | YuE2, RMBG-2.0, Qwen-Image-2.1 excluded | Non-commercial/research licenses (owner criteria: no NC-only models, no credits) |
+| 2026-12-19 | Kokoro + VoxCPM2 = local TTS tracks | Both Apache-2.0, ComfyUI node packs exist, no cloud/credits; cloud partner TTS nodes excluded |
 
 ## Open next steps
 
@@ -98,6 +119,8 @@ FLUX.1 dev (in `unet/`), SEEDVR2 upscaler, 41 LoRAs, ControlNets/IP-Adapters.
 - [ ] FLUX.2 Klein 4B workflow (fast gen + editing) — already downloaded
 - [ ] Ming-Image-0.2 evaluation only if design/text/RGBA work appears
 - [ ] MiniMax H3 / Hunyuan3D workflows if video/3D generation is requested
+- [ ] VoxCPM2 cloning workflow (reference audio → `VoxCPM2_Clone`) once a consented reference clip exists
+- [ ] Evaluate ZONOS3-Mini / Qwen3-TTS node maturity for cloning comparison
 
 ## Sources (checked Dec 2026)
 
@@ -108,3 +131,4 @@ FLUX.1 dev (in `unet/`), SEEDVR2 upscaler, 41 LoRAs, ControlNets/IP-Adapters.
 - ComfyUI docs — Krea 2: https://docs.comfy.org/tutorials/image/krea/krea-2 · BiRefNet: https://docs.comfy.org/tutorials/utility/remove-background-birefnet · Stable Audio 3: https://docs.comfy.org/tutorials/audio/stable-audio/stable-audio-3
 - Transformer Lab SA3 vs ACE-Step vs DiffRhythm eval (Jun 2026): https://lab.cloud/research/beyond-fad-and-clap/
 - Comfy blog — ACE-Step 1.5 XL (Apr 2026): https://blog.comfy.org/p/ace-step-15-xl-commercial-grade-music
+- TTS clone benchmark (Dec 2026): https://terryl.in/en/blog/open-source-tts-voice-cloning · Local TTS roundup: https://freakyjolly.com/best-local-tts-models/ · License audit (Dec 18, 2026): https://dev.to/voiceen/which-open-source-tts-models-can-you-use-commercially-36oh

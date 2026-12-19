@@ -419,15 +419,20 @@ class ComfyUIClient:
         )
     
     def _extract_first_asset_info(self, outputs: Dict[str, Any], preferred_output_keys: Sequence[str]) -> Dict[str, Any]:
-        """Extract first asset info (filename, subfolder, type) from outputs.
-        
+        """Extract preferred asset info (filename, subfolder, type) from outputs.
+
+        Some nodes (e.g. TTS) emit a temp preview file alongside the saved
+        output; prefer assets saved with type="output" over "temp" previews,
+        falling back to preferred-key order, then discovery order.
+
         Returns dict with 'filename', 'subfolder', 'type', and 'asset_url'.
         """
         logger.debug("Available output keys in workflow: %s", list(outputs.keys()))
+        candidates = []
         for node_id, node_output in outputs.items():
             if not isinstance(node_output, dict):
                 continue
-            for key in preferred_output_keys:
+            for key_index, key in enumerate(preferred_output_keys):
                 assets = node_output.get(key)
                 if assets and isinstance(assets, list) and len(assets) > 0:
                     asset = assets[0]
@@ -438,29 +443,30 @@ class ComfyUIClient:
                         continue
                     subfolder = asset.get("subfolder", "")
                     output_type = asset.get("type", "output")
-                    
-                    # URL encode for special characters
-                    base_url = self.base_url.rstrip('/')
-                    encoded_filename = quote(filename, safe='')
-                    encoded_subfolder = quote(subfolder, safe='') if subfolder else ''
-                    
-                    if encoded_subfolder:
-                        asset_url = f"{base_url}/view?filename={encoded_filename}&subfolder={encoded_subfolder}&type={output_type}"
-                    else:
-                        asset_url = f"{base_url}/view?filename={encoded_filename}&type={output_type}"
-                    
-                    return {
-                        "filename": filename,
-                        "subfolder": subfolder,
-                        "type": output_type,
-                        "asset_url": asset_url
-                    }
-        
+                    rank = (0 if output_type == "output" else 1, key_index, len(candidates))
+                    candidates.append((rank, filename, subfolder, output_type))
+
+        if candidates:
+            _, filename, subfolder, output_type = min(candidates)
+            base_url = self.base_url.rstrip('/')
+            encoded_filename = quote(filename, safe='')
+            encoded_subfolder = quote(subfolder, safe='') if subfolder else ''
+            if encoded_subfolder:
+                asset_url = f"{base_url}/view?filename={encoded_filename}&subfolder={encoded_subfolder}&type={output_type}"
+            else:
+                asset_url = f"{base_url}/view?filename={encoded_filename}&type={output_type}"
+            return {
+                "filename": filename,
+                "subfolder": subfolder,
+                "type": output_type,
+                "asset_url": asset_url
+            }
+
         raise Exception(
             f"No outputs matched preferred keys: {preferred_output_keys}. "
             f"Available outputs: {json.dumps({k: list(v.keys()) if isinstance(v, dict) else type(v).__name__ for k, v in outputs.items()}, indent=2)}"
         )
-    
+
     def get_queue(self) -> Dict[str, Any]:
         """Get current queue status from ComfyUI.
         

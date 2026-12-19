@@ -1,0 +1,110 @@
+# Model Research & Tracking
+
+_Last updated: 2026-12-19 · Server: remote ComfyUI `10.0.0.2:8188` (RTX 4090 24 GB, ComfyUI 0.49.3)_
+
+Selection criteria (set by owner):
+
+- **Local only** — weights run on our own GPU; no cloud/API credits.
+- **License filter** — permissive or commercial-allowed only. Models that are
+  non-commercial-only are excluded regardless of quality.
+- **Prefer high-variant distilled checkpoints** (Turbo/fast presets) for the
+  MCP toolset; older generation models are excluded from tools (files stay
+  on the server — exclusion is tool-level, reversible from git history).
+
+Status column key: ✅ installed + workflow + verified · 🧪 installed, no
+workflow yet · ⬇️ candidate to download · ⛔ excluded (license) · 🗄️ legacy
+
+## Image generation
+
+| Model | Released | Size / variant | License | RTX 4090 fit | Quality signal | On server? | MCP workflow | Status / decision |
+|---|---|---|---|---|---|---|---|---|
+| **Krea 2 Turbo** | Jun 2026 | 12B, fp8_scaled 13.1 GB | Krea Community (revenue-gated) | Yes (~13 s/img) | Top group in same-prompt tests; most “finished” photoreal | ✅ fp8 + Realism INT8 + 5 community mixes | ✅ `generate_image_krea2` | ✅ **Primary image tool** (verified 18.6 s cold incl. load) |
+| **Z-Image Turbo** | Nov 2025 | 6B distilled, bf16 12.3 GB | Apache-2.0 | Yes (16 GB+) | AA Elo 936; ~4.5 s/img measured | ✅ bf16 + anime distill fp8 | ✅ `generate_image_zimage` | ✅ Secondary (fast, license-clean) |
+| FLUX.2 Klein 4B | Jan 2026 | 4B distilled, 4 steps | Apache-2.0 | Yes (~13 GB) | AA Elo 839; fastest (~1–4 s); gen+edit | ✅ | ❌ | 🧪 Candidate (editing use-case) |
+| FLUX.1 dev | 2025 | 12B bf16 in `unet/` | FLUX Non-Commercial (outputs OK) | Requires fp8/offload | Legacy anchor; huge LoRA ecosystem | ✅ | ❌ | 🧪 Legacy; prefer Klein 4B |
+| Ming-Image-0.2-Design | Nov 2026 | 6B DiT + Ling encoder (INT8 stack ≈26 GB) | MIT | Yes w/ INT8/W4A8 | **#1 open AA Elo 1094** — but design/poster/text-layout specialist, RGBA output | ❌ | ❌ | ⬇️ Only if design/text work is needed |
+| Qwen-Image-2.1 (+Turbo) | Sep/Oct 2026 | 7B DiT + 8B encoder, 8-bit ≈17–21 GB peak | Research (non-commercial) | Yes 24 GB | Highest arena score of any open model | ❌ (VAE only) | ❌ | ⛔ Excluded (license) |
+| Qwen-Image-2512 | Dec 2025 | 20B | Apache-2.0 | Marginal (quant/offload) | Elo ~911; typography strong | ❌ | ❌ | ⬇️ Commercial fallback if Qwen needed |
+| Anima (base/preview3/turbo) | 2026 | ~4 GB each | Per model card | Yes | Anime-focused community models | ✅ ×3 | ❌ | 🧪 Untested |
+| SDXL finetunes (16 ckpts: Juggernaut XL, RealVisXL, Illustrious, Pony, Playground v2.5, …) | 2023–2025 | 6.6 GB each | Various (mostly open) | Yes | Superseded by models above for general work | ✅ | ❌ excluded | 🗄️ `generate_image` workflow removed in fork; files untouched on server |
+| HunyuanImage 3.0 | 2026 | 80 GB class | Per card | No (comfortably) | Data-center class | ❌ (44.7 GB distil sits in `_undefined\`, loader-invisible) | ❌ | ⛔ Not practical here |
+
+## Audio generation
+
+| Model | Released | Variant used / available | License | RTX 4090 fit | Quality signal | On server? | MCP workflow | Status / decision |
+|---|---|---|---|---|---|---|---|---|
+| **ACE-Step 1.5 XL SFT** | Apr 2026 (XL) | 4B, 50 steps/CFG 7 template | MIT (commercial OK) | Yes (~20 GB w/o offload; measured ~30 s/60 s song) | Between Suno v4.5–v5 by vendor metrics; best lyric adherence in class tests | ✅ sft bf16 + Qwen encoders + VAE | ✅ `generate_song_acestep15` | ✅ **Primary vocal-song tool** (verified) |
+| ACE-Step 1.5 XL Turbo | Apr 2026 | 8-step distilled | MIT | Yes | ~6× faster sketching/auditions | ❌ | ❌ (same workflow, cfg/steps differ) | ⬇️ Optional download for seed auditions |
+| ACE-Step 1.5 XL Base | Apr 2026 | 50 steps | MIT | Yes | Max diversity | ❌ | ❌ | ⬇️ Optional |
+| **Stable Audio 3 Medium** | May 2026 | Post-trained, 8 steps/CFG 1/lcm | Commercial-licensed (check Stability community terms) | Yes (measured 10.6 s/60 s song) | **#1/9 quality metrics** in Jun 2026 eval; only model that obeys tempo/key prompts (61%/64%) | ✅ + Medium **Base** + Small-SFX | ✅ `generate_audio_stable3` | ✅ **Primary instrumental/SFX tool** (verified; LRA 6.4 LU vs ACE 2.3–3.5) |
+| Stable Audio 3 Small-SFX / Small-Music | May 2026 | ≤2 min; SFX runs on CPU | As above | Yes | Loop/SFX specialist | ✅ Small-SFX (Small-Music ❌) | ⚠️ via checkpoint swap in SA3 workflow | 🧪 Verified via test mutation (5 s sword SFX, 3.2 s) |
+| YuE2-3B | Sep 2026 | Native ComfyUI, ~11 GB peak | **CC BY-NC 4.0** | Yes | Best lyric fidelity; full 5-min songs | ❌ | ❌ | ⛔ Excluded (non-commercial) |
+| MiniMax Music 3 | Aug 2026 | ≤5 min, <24 GB | Community terms (credit/revenue conditions) | Yes | Strong vocals | ❌ | ❌ | ⛔ Deprioritized (license conditions), native template exists |
+| ACE Music v1 Flash | 2026 | — | Revenue-capped service terms | Yes | Perfect lyric retention in Dec 2026 test | ❌ | ❌ | ⛔ Deprioritized (license conditions) |
+| HeartMuLa-oss-3B | 2026 | Custom nodes required | Apache-2.0 | Yes (~12 GB bf16) | Good multilingual lyrics, slower (~80 s/2 min) | ❌ | ❌ | ⬇️ Candidate if multilingual songs needed |
+| DiffRhythm 2 | 2025 | Full-length, Apache DiT | Decoder under Stability license (<$1M/yr) | Yes | Tight lyric alignment | ❌ (custom node stale since Nov 2025) | ❌ | ⬇️ Low priority |
+| MusicGen | — | Instrumental only | Weights CC BY-NC | Yes | Legacy | ❌ | ❌ | ⛔ Excluded (license + superseded) |
+
+## Background removal (game-dev cutouts)
+
+| Model | License | Quality signal | On server? | MCP workflow | Status / decision |
+|---|---|---|---|---|---|
+| **BiRefNet (standard)** | MIT | **93.5** on Oct 2026 open benchmark (100 photos, ground-truth alpha) | ✅ 444 MB in `models/background_removal/` | ✅ `remove_background` (1024 inference) | ✅ **Primary** — verified RGBA cutout (62.9% transparent, clean whisker edges, 1.2 s warm) |
+| BiRefNet HR | MIT | 94.6 (2048 inference) | ❌ (no core-repackaged safetensors identified) | Same workflow (res 2048) | ⬇️ Quality upgrade path |
+| BiRefNet HR-Matting | MIT | **95.1 — #1 open benchmark**; true semi-transparency (glass/smoke/veil) | ❌ | Same | ⬇️ Best for transparent materials |
+| Lucida | MIT | Top for glass/text-logo/line-art; drops white cards | ❌ (in Comfy-Org/BiRefNet repo) | Same loader (swap filename) | ⬇️ Second model for design assets |
+| BiRefNet v2 (4 ckpts) | MIT code; DINOv3 weights have own license | Mid-pack in Dec 2026 tests; general weights unpublished | ❌ | Core loader (future) | 🧪 Revisit when general ckpt ships |
+| BEN2 | MIT (base) | 86.4 benchmark; most flyaway hairs kept | ❌ | ❌ (custom nodes) | ⬇️ Optional |
+| Bria RMBG-2.0 | **CC BY-NC 4.0** | 92.4 | ❌ | ❌ | ⛔ Excluded (license) |
+| Rembg u2net/isnet family | MIT-ish | Grey fringe/residue; benchmark tail | ❌ (would auto-download) | ❌ | 🗄️ No reason to use in 2026 |
+
+Notes: `RemoveBackground` (core) outputs a *background* mask — workflow
+inverts it before `JoinImageWithAlpha`. Single salient subject per image
+(dichotomous segmentation): props not classified as subject are dropped.
+
+## MCP workflow status in this fork
+
+| Tool | Workflow file | Backend model | Verified | Notes |
+|---|---|---|---|---|
+| `generate_image_krea2` | `generate_image_krea2.json` | Krea 2 Turbo fp8 | ✅ 18.6 s cold | **Primary image tool**; pass width/height=1024 (repo default 512 is below its range) |
+| `generate_image_zimage` | `generate_image_zimage.json` | Z-Image Turbo bf16 | ✅ ~4–5 s warm | Secondary/fast |
+| `remove_background` | `remove_background.json` | BiRefNet | ✅ 1.2 s warm | Input must be uploaded to ComfyUI `input/` first |
+| `generate_song_acestep15` | `generate_song_acestep15.json` | ACE-Step 1.5 XL SFT | ✅ ~30 s/song | Fixed 60 s / 100 BPM / C major constants |
+| `generate_audio_stable3` | `generate_audio_stable3.json` | Stable Audio 3 Medium | ✅ 10.6 s/60 s | Fixed 60 s; SFX via checkpoint+seconds mutation (v2: expose params) |
+| `play_audio` | — (tool code) | — | ✅ MCP layer | Returns MCP `AudioContent`; Desktop timeline rendering unverified |
+| `generate_song` (stock) | `generate_song.json` | ACE-Step v1 3.5B ckpt | ❌ model absent | Superseded by `generate_song_acestep15`; kept from upstream |
+| `generate_image` (SDXL) | ~~`generate_image.json`~~ | SDXL ckpts | — | **Excluded in this fork** (restore from upstream commit `960b051` to re-enable) |
+
+Other server inventory not yet workflow-backed: MiniMax H3 video ×4
+(~20 GB each, +VAEs/LoRAs), Hunyuan3D 2.0/2.1, Anima ×3, FLUX.2 Klein 4B,
+FLUX.1 dev (in `unet/`), SEEDVR2 upscaler, 41 LoRAs, ControlNets/IP-Adapters.
+
+## Decision log
+
+| Date | Decision | Rationale |
+|---|---|---|
+| 2026-12-19 | Krea 2 Turbo = primary image workflow; SDXL excluded from MCP toolset | Dec 2026 benchmarks + already-downloaded fp8 stack; exclusion is tool-level only, files untouched |
+| 2026-12-19 | Z-Image Turbo kept as secondary | Fastest good Apache-2.0 option; verified workflow exists |
+| 2026-12-19 | ACE-Step 1.5 XL SFT = primary vocal-song tool | MIT/commercial-clean; stock v1 workflow's checkpoint absent on server |
+| 2026-12-19 | Stable Audio 3 Medium = primary instrumental/SFX tool | #1 instrumental quality + tempo/key adherence in Jun 2026 eval; checkpoints already present |
+| 2026-12-19 | BiRefNet = primary background removal | Best MIT open benchmark family; core ComfyUI support; HR/matting variants tracked as upgrades |
+| 2026-12-19 | YuE2, RMBG-2.0, Qwen-Image-2.1 excluded | Non-commercial/research licenses (owner criteria: no NC-only models, no credits) |
+
+## Open next steps
+
+- [ ] SA3 workflow v2: expose `seconds` + checkpoint choice (Medium / Small-SFX) as parameters
+- [ ] Download ACE-Step 1.5 XL Turbo for fast seed auditions (optional)
+- [ ] Add Lucida (+ optionally BiRefNet HR-Matting) to `background_removal/`; A/B on glass/logo assets
+- [ ] FLUX.2 Klein 4B workflow (fast gen + editing) — already downloaded
+- [ ] Ming-Image-0.2 evaluation only if design/text/RGBA work appears
+- [ ] MiniMax H3 / Hunyuan3D workflows if video/3D generation is requested
+
+## Sources (checked Dec 2026)
+
+- Open Easel benchmark (Oct 2026): https://www.openeasel.app/benchmarks/background-removal
+- 30-route ComfyUI bg-removal comparison (Aug 2026): https://tingyudeco.com/blog/comfyui-background-removal-30-way-comparison
+- GPUWerk model guide (AA Elo, Dec 7 2026): https://gpuwerk.com/blog/local-image-generation-models/
+- modl model guide (4090 measurements, Nov 2026): https://modl.pedroalonso.net/guides/choose-model-2026/
+- ComfyUI docs — Krea 2: https://docs.comfy.org/tutorials/image/krea/krea-2 · BiRefNet: https://docs.comfy.org/tutorials/utility/remove-background-birefnet · Stable Audio 3: https://docs.comfy.org/tutorials/audio/stable-audio/stable-audio-3
+- Transformer Lab SA3 vs ACE-Step vs DiffRhythm eval (Jun 2026): https://lab.cloud/research/beyond-fad-and-clap/
+- Comfy blog — ACE-Step 1.5 XL (Apr 2026): https://blog.comfy.org/p/ace-step-15-xl-commercial-grade-music

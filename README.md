@@ -273,6 +273,7 @@ Complete parameter lists, return schemas, configuration options, and advanced wo
 
 - **[API Reference](docs/REFERENCE.md)** - Complete tool reference, parameters, return values, and configuration
 - **[Architecture](docs/ARCHITECTURE.md)** - Design decisions and system overview
+- **[Model Research](docs/MODEL-RESEARCH.md)** - Tracked model evaluations (image/audio/background-removal), license decisions, and workflow status for this fork
 
 ## Project Structure
 

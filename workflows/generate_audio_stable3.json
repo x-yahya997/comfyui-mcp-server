@@ -1,0 +1,76 @@
+{
+  "1": {
+    "inputs": {
+      "ckpt_name": "audio\\stable_audio_3_medium.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {"title": "Load Checkpoint (Stable Audio 3 Medium)"}
+  },
+  "2": {
+    "inputs": {
+      "clip_name": "t5gemma_b_b_ul2.safetensors",
+      "type": "stable_audio",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {"title": "Load CLIP (T5Gemma, stable_audio type)"}
+  },
+  "3": {
+    "inputs": {
+      "clip": ["2", 0],
+      "text": "PARAM_PROMPT"
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {"title": "CLIP Text Encode (Prompt)"}
+  },
+  "4": {
+    "inputs": {
+      "clip": ["2", 0],
+      "text": ""
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {"title": "CLIP Text Encode (Negative, empty)"}
+  },
+  "5": {
+    "inputs": {
+      "seconds": 60,
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentAudio",
+    "_meta": {"title": "Empty Latent Audio (60s)"}
+  },
+  "6": {
+    "inputs": {
+      "seed": "PARAM_INT_SEED",
+      "steps": 8,
+      "cfg": 1,
+      "sampler_name": "lcm",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "model": ["1", 0],
+      "positive": ["3", 0],
+      "negative": ["4", 0],
+      "latent_image": ["5", 0]
+    },
+    "class_type": "KSampler",
+    "_meta": {"title": "KSampler (SA3 Medium: 8 steps, CFG 1, lcm)"}
+  },
+  "7": {
+    "inputs": {
+      "samples": ["6", 0],
+      "vae": ["1", 2]
+    },
+    "class_type": "VAEDecodeAudio",
+    "_meta": {"title": "VAE Decode Audio"}
+  },
+  "8": {
+    "inputs": {
+      "audio": ["7", 0],
+      "filename_prefix": "audio/stable_audio_3",
+      "format": "mp3",
+      "format.quality": "V0"
+    },
+    "class_type": "SaveAudioAdvanced",
+    "_meta": {"title": "Save Audio (MP3)"}
+  }
+}

@@ -160,6 +160,7 @@ No migration is required unless you want the new capabilities.
 - **`generate_image_zimage`**: Generate images with Z-Image Turbo (requires `prompt`)
 - **`generate_song`**: Generate audio (requires `tags` and `lyrics`)
 - **`generate_song_acestep15`**: Generate songs/soundtracks with ACE-Step 1.5 XL (requires `tags` and `lyrics`)
+- **`generate_audio_stable3`**: Text-to-audio with Stable Audio 3 Medium — music beds, soundtracks and SFX (requires `prompt`; fixed 60s clip)
 - ~~`generate_image`~~: SDXL checkpoint workflow excluded in this fork (model files on the ComfyUI server are untouched; restore `workflows/generate_image.json` from upstream to re-enable)
 - **`regenerate`**: Regenerate an existing asset with optional parameter overrides (requires `asset_id`)
 - **`remove_background`**: Remove an image's background (BiRefNet) and save a transparent PNG (requires `image`, a filename already in ComfyUI `input/`)

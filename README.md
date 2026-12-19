@@ -156,13 +156,17 @@ No migration is required unless you want the new capabilities.
 
 ### Generation Tools
 
-- **`generate_image`**: Generate images (requires `prompt`)
+- **`generate_image_krea2`**: Generate images with Krea 2 Turbo (requires `prompt`; primary image tool in this fork)
+- **`generate_image_zimage`**: Generate images with Z-Image Turbo (requires `prompt`)
 - **`generate_song`**: Generate audio (requires `tags` and `lyrics`)
+- **`generate_song_acestep15`**: Generate songs/soundtracks with ACE-Step 1.5 XL (requires `tags` and `lyrics`)
+- ~~`generate_image`~~: SDXL checkpoint workflow excluded in this fork (model files on the ComfyUI server are untouched; restore `workflows/generate_image.json` from upstream to re-enable)
 - **`regenerate`**: Regenerate an existing asset with optional parameter overrides (requires `asset_id`)
 
 ### Viewing Tools
 
 - **`view_image`**: View generated images inline (images only, not audio/video)
+- **`play_audio`**: Play a generated audio asset inline via MCP audio content
 
 ### Job Management Tools
 
@@ -290,8 +294,10 @@ comfyui-mcp-server/
 │   ├── workflow.py
 │   └── asset.py
 └── workflows/             # Workflow JSON files
-    ├── generate_image.json
-    └── generate_song.json
+    ├── generate_image_krea2.json
+    ├── generate_image_zimage.json
+    ├── generate_song.json
+    └── generate_song_acestep15.json
 ```
 
 ## Notes

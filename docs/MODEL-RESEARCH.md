@@ -98,11 +98,16 @@ MHR/SOMA assets — + VIPE), plus the portable archive `ComfyUI_windows_portable
 | Model | License | On server? | MCP workflow | Status / decision |
 |---|---|---|---|---|
 | **MiniMax H3** (FL2VA + Ref2VA pruned fp8/int8) | Community License — territory excludes US/EU/UK/Korea; >$20M revenue needs authorization; commercial UI credit required (check before commercial use) | ✅ All checkpoints + video/audio VAEs + Qwen3-VL-32B encoder + turbo LoRAs | ✅ `generate_video_h3` | ✅ **Primary video tool (verified)**: 864×480, 124 frames/5.17 s, H.264 + AAC 32 kHz stereo, **142 s measured here** (20 steps/CFG 1/res_multistep). Literature warm times at 720p are slower (~217 s on 5090, ~310 s ComfyUI fp8 on 4090) — H3 is the quality option, not the speed one (Reddit consensus: fewer rerolls, better motion/lip-sync) |
-| LTX-2.5 (distilled int8) | LTX-2 Community (paid above $10M revenue) | ⏳ Download assigned to owner 2026-12-19 (checklist below; agent does not fetch/wait) | ❌ | ⬇️ **Speed candidate — audited 2026-12-19:** "~24 s warm" is real but best-case: Atomic Chat measured 24.6 s warm on RTX 4090 (1280×704, 121f, distilled int8 8+3 steps, model resident, peak 23.5 GiB / 40 GB RAM); cold ~40 s. Real-world telemetry (SimpliGen, 115×4090s) shows LTX I2V 5 s at 1920×1088 median ~79 s and H3 R2V 5 s at 864×480 median ~216 s. LTX advantage = distilled schedule + half-res first pass (~9× less token-step work), not faster per-step core. Quality trade-off: more rerolls, weaker lip-sync/product geometry (Atomic/Reddit reports) |
+| LTX-2.5 (distilled int8) | LTX-2 Community (paid above $10M revenue) | ✅ Downloaded by owner 2026-12-19 into `models\_undefined\`, then relocated to registered folders (diffusion_models/text_encoders/vae/latent_upscale_models + audio VAE copy in checkpoints) — verified visible in all loaders | ❌ | ⬇️ **Speed candidate — audited 2026-12-19:** "~24 s warm" is real but best-case: Atomic Chat measured 24.6 s warm on RTX 4090 (1280×704, 121f, distilled int8 8+3 steps, model resident, peak 23.5 GiB / 40 GB RAM); cold ~40 s. Real-world telemetry (SimpliGen, 115×4090s) shows LTX I2V 5 s at 1920×1088 median ~79 s and H3 R2V 5 s at 864×480 median ~216 s. LTX advantage = distilled schedule + half-res first pass (~9× less token-step work), not faster per-step core. Quality trade-off: more rerolls, weaker lip-sync/product geometry (Atomic/Reddit reports) |
 | Wan 2.2 TI2V-5B | Apache-2.0 | ❌ (nodes only) | ❌ | ⬇️ License-cleanest candidate; silent, slower (~140–170 s warm) |
 | HunyuanVideo 1.5 | Tencent Community (excl. EU/UK/Korea) | ❌ (nodes only) | ❌ | ⛔ Deprioritized (territory + very slow 720p) |
 
 ### LTX-2.5 download checklist (owner-downloaded 2026-12-19 — agent does not fetch/wait)
+
+Status 2026-12-21: all files downloaded by owner into `models\_undefined\`
+(not a registered loader folder — files there are invisible to loaders).
+Agent relocated them to the registered folders below; verified in
+`UNETLoader` / `CLIPLoader` / `VAELoader` / `LatentUpscaleModelLoader`.
 
 Source: `Lightricks/LTX-2.5` on Hugging Face (distilled int8 stack). Target root:
 `E:\AITools\ComfyUI_windows_portable\ComfyUI\models\`.

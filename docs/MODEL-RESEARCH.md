@@ -125,6 +125,18 @@ Resolve URL pattern: `https://huggingface.co/Lightricks/LTX-2.5/resolve/main/<pa
 Do **not** download the dev/bf16 transformer (20 GB dev int8 / ~42 GB bf16) — distilled int8 is the 4090 pick.
 After download: tell the agent; it will build the flat MCP workflow (`UNETLoader → ModelSamplingLTXV → CLIPLoader(type ltxv) → EmptyLTXVLatentVideo + LTXVEmptyLatentAudio → ConcatAV → SamplerCustomAdvanced (LTXVScheduler 8 steps → spatial upscale → 3 steps) → SeparateAV → VAEDecode + AudioDecode → CreateVideo`) and test a 5 s clip.
 
+## Character / subject consistency (reference-image workflows)
+
+| Approach | Nodes/models on server | License | Status |
+|---|---|---|---|
+| **FLUX.2 Klein 4B edit** (native multi-reference) | ✅ Core nodes (`ReferenceLatent`, `Flux2Scheduler`); bf16 transformer + Qwen3-4B encoder present; `flux2-vae` (336 MB) downloaded 2026-12-21 | Klein 4B Apache-2.0 | ✅ **Primary** — `edit_image_klein` verified: reference cat → wizard-hat library scene, identity/markings preserved (27.8 s cold). Output size follows reference (~1MP scale). Multi-reference chaining (extra `ReferenceLatent`+`VAEEncode` pairs) is the v2 path for character sheets |
+| Qwen-Image-Edit (2511) | 🟡 Nodes present (`TextEncodeQwenImageEditPlus`), DiT+encoder **not** downloaded (~37 GB) | Apache-2.0 (2511) | ⬇️ Quality upgrade path; strongest identity/text fidelity per guides |
+| PuLID / InstantID / IP-Adapter FaceID | ❌ Packs not installed (IP-Adapter model files exist; PhotoMaker nodes present, model absent) | InsightFace models research-only — conflicts with commercial criteria | ⛔ Deprioritized/excluded |
+| Character LoRA (train on Klein/Qwen refs) | Training nodes exist in packs | — | ⬇️ Long-term option for a recurring character across many shots |
+| H3 Ref2VA / LTX I2V (video-side consistency) | ✅ Ref2VA checkpoint installed; LTX I2V verified | H3 territory limits apply | 🧪 Use Klein stills as first frames/references for multi-shot video |
+
+Pipeline: hero still (approved once) → Klein edit per scene (same reference every time; branch from originals, never from outputs, to avoid drift compounding) → I2V animate each approved still (LTX draft / H3 final).
+
 ## MCP workflow status in this fork
 
 | Tool | Workflow file | Backend model | Verified | Notes |
@@ -139,6 +151,7 @@ After download: tell the agent; it will build the flat MCP workflow (`UNETLoader
 | `generate_video_h3` | `generate_video_h3.json` | MiniMax H3 FL2VA pruned fp8 | ✅ 142 s cold (864×480, 124f) | Text-to-video with native audio; pass width/height (multiples of 32); length fixed 124f ≈5.17 s |
 | `generate_video_ltx25` | `generate_video_ltx25.json` | LTX-2.5 distilled int8 (two-stage) | ✅ 47.3 s cold standard sigmas; HQ sigmas default now (16+9 steps) | Fast text-to-video with 48 kHz audio; fixed 1280×720-class canvas (stage1 640×360 → x2 latent upscale → refine); no width/height params in v1 |
 | `generate_video_ltx25_i2v` | `generate_video_ltx25_i2v.json` | LTX-2.5 distilled int8 (two-stage) | ✅ 40.5 s standard / 56.8 s HQ sigmas (1280×704 out) | Image-to-video: LoadImage → resize longer-dim 1536 → LTXVPreprocess → ImgToVideoInplace strengths 0.7/1.0 at both stages. Requires `image` uploaded to ComfyUI `input/` first. HQ sigmas default |
+| `edit_image_klein` | `edit_image_klein.json` | FLUX.2 Klein 4B bf16 + Qwen3-4B + flux2 VAE | ✅ 27.8 s cold | Reference-image edit (single ref v1): LoadImage → scale 1MP → VAEEncode → ReferenceLatent → CFGGuider 5 → Flux2Scheduler 20 steps. Output size follows reference |
 | `generate_video_h3_i2v` | `generate_video_h3_i2v.json` | MiniMax H3 FL2VA pruned fp8 | ✅ 145.8 s (640×640 test, 124f) | Image-to-video via `first_frame` (wire `last_frame` for first+last control); pass width/height multiples of 32 matching source aspect (first frame stretches to canvas) |
 | `text_to_speech_kokoro` | `text_to_speech_kokoro.json` | Kokoro-82M (ONNX) | ✅ ~seconds warm (164 s first download) | Preset voices only; `voice` required (e.g. `af_heart`) |
 | `text_to_speech_voxcpm2` | `text_to_speech_voxcpm2.json` | VoxCPM2 2B | ✅ 35.6 s cold / ~1 s cached | Voice design from `voice_description`; cloning node exists server-side but no workflow yet |

@@ -170,6 +170,7 @@ No migration is required unless you want the new capabilities.
 - **`generate_video_h3`**: Text-to-video with native stereo audio via MiniMax H3 (requires `prompt`; pass `width`/`height` multiples of 32)
 - **`generate_video_ltx25`**: Text-to-video with native audio via LTX-2.5 distilled (requires `prompt`; fixed 1280×720 two-stage pipeline, ~5s)
 - **`generate_video_ltx25_i2v`** / **`generate_video_h3_i2v`**: Image-to-video variants (require `image`, a filename already in ComfyUI `input/`)
+- **`edit_image_klein`**: Reference-image editing with FLUX.2 Klein 4B for subject/character consistency across scenes (requires `image` in ComfyUI `input/` and `prompt` instruction)
 
 ### Viewing Tools
 

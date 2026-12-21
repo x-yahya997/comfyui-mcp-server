@@ -169,6 +169,7 @@ No migration is required unless you want the new capabilities.
 - **`generate_motion_kimodo`**: Text-to-motion with NVIDIA Kimodo — returns a preview PNG asset and exports BVH+NPZ to ComfyUI `output/` (requires `prompt`; periods separate 5s segments)
 - **`generate_video_h3`**: Text-to-video with native stereo audio via MiniMax H3 (requires `prompt`; pass `width`/`height` multiples of 32)
 - **`generate_video_ltx25`**: Text-to-video with native audio via LTX-2.5 distilled (requires `prompt`; fixed 1280×720 two-stage pipeline, ~5s)
+- **`generate_video_ltx25_i2v`** / **`generate_video_h3_i2v`**: Image-to-video variants (require `image`, a filename already in ComfyUI `input/`)
 
 ### Viewing Tools
 

@@ -139,7 +139,7 @@ Pipeline: hero still (approved once) → Klein edit per scene (same reference ev
 
 ## MCP workflow status in this fork
 
-Template provenance for every workflow (official template source, verdicts, deviations) is audited in [`AGENTS.md`](../AGENTS.md) — template-first is mandatory there.
+Template provenance for every workflow (official template source, verdicts, deviations) is audited in [`WORKFLOW.md`](../WORKFLOW.md); the template-first mandate itself is in [`AGENTS.md`](../AGENTS.md).
 
 | Tool | Workflow file | Backend model | Verified | Notes |
 |---|---|---|---|---|
@@ -182,6 +182,7 @@ FLUX.1 dev (in `unet/`), SEEDVR2 upscaler, 41 LoRAs, ControlNets/IP-Adapters.
 | 2026-12-21 | LTX-2.5 HQ densified sigmas default (16+9 steps); Dev transformer download assigned to owner | Distilled HQ improves sharpness ~40% cost vs standard, still drifts more than H3 (owner A/B). Dev int8 is the remaining quality step but repo is HF-gated (browser download by owner; server curl gets 126-byte access-denied stub) |
 | 2026-12-21 | LTX-2.5 Dev single-stage test rejected (guessed LTXVScheduler/CFG settings; blurry output) | Dev is not a drop-in distilled swap: proper path is two-stage HQ pipeline with distilled LoRA-450 + MultimodalGuider. Distilled HQ remains the LTX default; H3 remains quality primary |
 | 2026-12-22 | Qwen-Image-Edit-2511 shipped as `edit_image_qwen` (int8_convrot build, owner-downloaded) | fp8mixed recommended for the 4090 but owner downloaded int8_convrot; same size/VRAM, loads natively on ComfyUI 0.49.3, verified end-to-end (80 s incl. load, identity preserved better than Klein on the hero-cat A/B). Klein stays the fast edit path; Qwen is the quality path |
+| 2026-12-22 | Qwen multi-variant pipeline verified (Krea2 hero → 10 Qwen-Image-Edit scenes) | White fluffy cat hero generated with Krea2 (16 s), then 10 instruction edits from the same reference (~112 s each warm): identity (white long fur, blue eyes, pink nose) held in all 10 scenes incl. dynamic garden pose. This is the intended edit-model usage: one approved hero, branch every variant from the original, never edit an edit. Outputs in `outputs/consistency/white-cat/` |
 | 2026-12-22 | Template-provenance audit of all workflows (`AGENTS.md`): template-first rule adopted; Kimodo steps corrected 50→100 | Every workflow diffed against `Comfy-Org/workflow_templates@main` (or pack example). Quant-variant filename swaps proven settings-neutral (paired Krea2/Qwen templates identical except `unet_name`); model-line variants (base/distilled/dev/turbo) are not. Findings: Klein edit is a verified hybrid (base settings + distilled-template VAE — leave alone without A/B), ACE 1.5 duration 60 s and LTX HQ sigmas are deliberate logged deviations, Kokoro is the only fully agent-designed workflow (no pack example exists) |
 
 ## Open next steps

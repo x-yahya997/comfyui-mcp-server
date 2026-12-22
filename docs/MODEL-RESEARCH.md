@@ -139,6 +139,8 @@ Pipeline: hero still (approved once) → Klein edit per scene (same reference ev
 
 ## MCP workflow status in this fork
 
+Template provenance for every workflow (official template source, verdicts, deviations) is audited in [`AGENTS.md`](../AGENTS.md) — template-first is mandatory there.
+
 | Tool | Workflow file | Backend model | Verified | Notes |
 |---|---|---|---|---|
 | `generate_image_krea2` | `generate_image_krea2.json` | Krea 2 Turbo fp8 | ✅ 18.6 s cold | **Primary image tool**; pass width/height=1024 (repo default 512 is below its range) |
@@ -147,7 +149,7 @@ Pipeline: hero still (approved once) → Klein edit per scene (same reference ev
 | `generate_song_acestep15` | `generate_song_acestep15.json` | ACE-Step 1.5 XL SFT | ✅ ~30 s/song | Fixed 60 s / 100 BPM / C major constants |
 | `generate_audio_stable3` | `generate_audio_stable3.json` | Stable Audio 3 Medium | ✅ 10.6 s/60 s | Fixed 60 s; SFX via checkpoint+seconds mutation (v2: expose params) |
 | `play_audio` | — (tool code) | — | ✅ MCP layer | Returns MCP `AudioContent`; Desktop timeline rendering unverified |
-| `generate_motion_kimodo` | `generate_motion_kimodo.json` | Kimodo-SOMA-RP (ComfyUI pack, junctioned local weights) | ✅ 7.1 s warm | Text→motion (5 s/segment, periods split segments); returns preview PNG asset — BVH/NPZ save to ComfyUI `output/` with timestamped names (fetch via `/view` by listing newest `kimodo_motion_*.bvh`) |
+| `generate_motion_kimodo` | `generate_motion_kimodo.json` | Kimodo-SOMA-RP (ComfyUI pack, junctioned local weights) | ✅ 40 s incl. load @100 steps | Text→motion (5 s/segment, periods split segments); `diffusion_steps` corrected 50→100 to match pack example `kimodo-basic.json` in the 2026-12-22 template audit (see AGENTS.md); returns preview PNG asset — BVH/NPZ save to ComfyUI `output/` with timestamped names (fetch via `/view` by listing newest `kimodo_motion_*.bvh`) |
 | `generate_video_h3` | `generate_video_h3.json` | MiniMax H3 FL2VA pruned fp8 | ✅ 142 s cold (864×480, 124f) | Text-to-video with native audio; pass width/height (multiples of 32); length fixed 124f ≈5.17 s |
 | `generate_video_ltx25` | `generate_video_ltx25.json` | LTX-2.5 distilled int8 (two-stage) | ✅ 47.3 s cold standard sigmas; HQ sigmas default now (16+9 steps) | Fast text-to-video with 48 kHz audio; fixed 1280×720-class canvas (stage1 640×360 → x2 latent upscale → refine); no width/height params in v1 |
 | `generate_video_ltx25_i2v` | `generate_video_ltx25_i2v.json` | LTX-2.5 distilled int8 (two-stage) | ✅ 40.5 s standard / 56.8 s HQ sigmas (1280×704 out) | Image-to-video: LoadImage → resize longer-dim 1536 → LTXVPreprocess → ImgToVideoInplace strengths 0.7/1.0 at both stages. Requires `image` uploaded to ComfyUI `input/` first. HQ sigmas default |
@@ -180,6 +182,7 @@ FLUX.1 dev (in `unet/`), SEEDVR2 upscaler, 41 LoRAs, ControlNets/IP-Adapters.
 | 2026-12-21 | LTX-2.5 HQ densified sigmas default (16+9 steps); Dev transformer download assigned to owner | Distilled HQ improves sharpness ~40% cost vs standard, still drifts more than H3 (owner A/B). Dev int8 is the remaining quality step but repo is HF-gated (browser download by owner; server curl gets 126-byte access-denied stub) |
 | 2026-12-21 | LTX-2.5 Dev single-stage test rejected (guessed LTXVScheduler/CFG settings; blurry output) | Dev is not a drop-in distilled swap: proper path is two-stage HQ pipeline with distilled LoRA-450 + MultimodalGuider. Distilled HQ remains the LTX default; H3 remains quality primary |
 | 2026-12-22 | Qwen-Image-Edit-2511 shipped as `edit_image_qwen` (int8_convrot build, owner-downloaded) | fp8mixed recommended for the 4090 but owner downloaded int8_convrot; same size/VRAM, loads natively on ComfyUI 0.49.3, verified end-to-end (80 s incl. load, identity preserved better than Klein on the hero-cat A/B). Klein stays the fast edit path; Qwen is the quality path |
+| 2026-12-22 | Template-provenance audit of all workflows (`AGENTS.md`): template-first rule adopted; Kimodo steps corrected 50→100 | Every workflow diffed against `Comfy-Org/workflow_templates@main` (or pack example). Quant-variant filename swaps proven settings-neutral (paired Krea2/Qwen templates identical except `unet_name`); model-line variants (base/distilled/dev/turbo) are not. Findings: Klein edit is a verified hybrid (base settings + distilled-template VAE — leave alone without A/B), ACE 1.5 duration 60 s and LTX HQ sigmas are deliberate logged deviations, Kokoro is the only fully agent-designed workflow (no pack example exists) |
 
 ## Open next steps
 

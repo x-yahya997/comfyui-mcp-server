@@ -304,11 +304,13 @@ comfyui-mcp-server/
 ├── models/                # Data models
 │   ├── workflow.py
 │   └── asset.py
-└── workflows/             # Workflow JSON files
-    ├── generate_image_krea2.json
-    ├── generate_image_zimage.json
-    ├── generate_song.json
-    └── generate_song_acestep15.json
+├── workflows/             # Workflow JSON files (see WORKFLOW.md)
+├── agents/                # Prompter subagent sources (install-comfyui-agents.bat copies them to global config)
+├── docs/                  # MODEL-RESEARCH.md, REFERENCE.md, ARCHITECTURE.md
+├── tests/
+├── AGENTS.md              # Agent rules (template-first, verification)
+├── WORKFLOW.md            # Workflow provenance audit + prompting pipeline
+└── install-comfyui-agents.bat
 ```
 
 ## Notes

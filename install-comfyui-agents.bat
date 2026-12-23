@@ -1,10 +1,11 @@
 @echo off
-rem Install the ComfyUI prompter subagents from this repo into the global
-rem OpenCode agents folder (~/.config/opencode/agents/comfyui/).
-rem Re-run this after editing any agent file in .opencode\agents\comfyui\.
+rem Install the ComfyUI prompter subagents (source of truth: agents\ in this
+rem repo) into the global OpenCode agents folder
+rem (~/.config/opencode/agents/comfyui/).
+rem Re-run this after editing any agent file in agents\.
 setlocal
 
-set "SRC=%~dp0.opencode\agents\comfyui\"
+set "SRC=%~dp0agents\"
 set "DST=%USERPROFILE%\.config\opencode\agents\comfyui\"
 
 if not exist "%SRC%prompter-image.md" (

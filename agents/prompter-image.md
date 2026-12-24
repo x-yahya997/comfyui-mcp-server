@@ -41,6 +41,16 @@ Before writing, if readable, check the workflow's row in `WORKFLOW.md`
   iterate. Keep prompts a little tighter; it responds well to one clear
   subject + mood in a single sentence or two. Good default for quick drafts.
 
+## Seamless textures (`generate_texture_seamless`)
+
+Flat top-down full-frame texture only: pattern fills the frame edge to
+edge, even diffuse lighting, no scene/objects/perspective/vignette/
+borders/text. Name the material + motif + repeat behaviour ("pattern
+continuing naturally to all four edges"). The workflow's SeamlessTiling
+patches make generation wrap at the edges — do not ask for symmetry or
+mirroring, and do not add "seamless texture" keyword soup beyond the
+flat-full-frame description.
+
 ## Batches (e.g. "10 images of X")
 
 Vary at least two axes per item (subject variant, action/pose, setting,

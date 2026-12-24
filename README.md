@@ -158,6 +158,7 @@ No migration is required unless you want the new capabilities.
 
 - **`generate_image_krea2`**: Generate images with Krea 2 Turbo (requires `prompt`; primary image tool in this fork)
 - **`generate_image_zimage`**: Generate images with Z-Image Turbo (requires `prompt`)
+- **`generate_texture_seamless`**: Generate seamlessly tileable textures with Krea 2 Turbo + core SeamlessTiling patches — no mirror post-processing (requires `prompt`; flat top-down texture wording)
 - **`generate_song`**: Generate audio (requires `tags` and `lyrics`)
 - **`generate_song_acestep15`**: Generate songs/soundtracks with ACE-Step 1.5 XL (requires `tags` and `lyrics`)
 - **`generate_audio_stable3`**: Text-to-audio with Stable Audio 3 Medium — music beds, soundtracks and SFX (requires `prompt`; fixed 60s clip)

@@ -144,6 +144,7 @@ Template provenance for every workflow (official template source, verdicts, devi
 | Tool | Workflow file | Backend model | Verified | Notes |
 |---|---|---|---|---|
 | `generate_image_krea2` | `generate_image_krea2.json` | Krea 2 Turbo fp8 | ✅ 18.6 s cold | **Primary image tool**; pass width/height=1024 (repo default 512 is below its range) |
+| `generate_texture_seamless` | `generate_texture_seamless.json` | Krea 2 Turbo fp8 + core SeamlessTiling/VAE patches | ✅ ~12 s/img @1024² | Born-seamless textures (edge-wrapped generation, no mirror post-process — mirror method rejected after A/B 2026-12-24). 10 cozy textures generated + 3×3 tiling proof clean |
 | `generate_image_zimage` | `generate_image_zimage.json` | Z-Image Turbo bf16 | ✅ ~4–5 s warm | Secondary/fast |
 | `remove_background` | `remove_background.json` | BiRefNet | ✅ 1.2 s warm | Input must be uploaded to ComfyUI `input/` first |
 | `generate_song_acestep15` | `generate_song_acestep15.json` | ACE-Step 1.5 XL SFT | ✅ ~30 s/song | Fixed 60 s / 100 BPM / C major constants |
@@ -184,6 +185,8 @@ FLUX.1 dev (in `unet/`), SEEDVR2 upscaler, 41 LoRAs, ControlNets/IP-Adapters.
 | 2026-12-22 | Qwen-Image-Edit-2511 shipped as `edit_image_qwen` (int8_convrot build, owner-downloaded) | fp8mixed recommended for the 4090 but owner downloaded int8_convrot; same size/VRAM, loads natively on ComfyUI 0.49.3, verified end-to-end (80 s incl. load, identity preserved better than Klein on the hero-cat A/B). Klein stays the fast edit path; Qwen is the quality path |
 | 2026-12-22 | Qwen multi-variant pipeline verified (Krea2 hero → 10 Qwen-Image-Edit scenes) | White fluffy cat hero generated with Krea2 (16 s), then 10 instruction edits from the same reference (~112 s each warm): identity (white long fur, blue eyes, pink nose) held in all 10 scenes incl. dynamic garden pose. This is the intended edit-model usage: one approved hero, branch every variant from the original, never edit an edit. Outputs in `outputs/consistency/white-cat/` |
 | 2026-12-22 | Template-provenance audit of all workflows (`AGENTS.md`): template-first rule adopted; Kimodo steps corrected 50→100 | Every workflow diffed against `Comfy-Org/workflow_templates@main` (or pack example). Quant-variant filename swaps proven settings-neutral (paired Krea2/Qwen templates identical except `unet_name`); model-line variants (base/distilled/dev/turbo) are not. Findings: Klein edit is a verified hybrid (base settings + distilled-template VAE — leave alone without A/B), ACE 1.5 duration 60 s and LTX HQ sigmas are deliberate logged deviations, Kokoro is the only fully agent-designed workflow (no pack example exists) |
+
+| 2026-12-24 | Seamless textures: generative SeamlessTiling method adopted; mirror wrap-blend rejected | Owner rejected mirror-blend set (visible symmetry/banding on smooth textures). A/B vs server `Image Seamless Texture` pack node also worse (centre-cross wash-out). ComfyUI core SeamlessTiling+SeamlessTilingVAE (PR #18431, supports Krea 2) patches model/VAE to wrap edges during sampling — shipped as `generate_texture_seamless`; 10 cozy textures regenerated, tiling proof clean |
 
 ## Open next steps
 
